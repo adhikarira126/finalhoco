@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>  Homecoming? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffd1dc 0%, #e0c3fc 50%, #a8d8ff 100%);
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .card {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #ff69b4;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .message {
+            color: #555;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* Slideshow box - Full width at top */
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 25px;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            animation: slideIn 0.5s ease-in;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .slide-2 { background: linear-gradient(45deg, #a18cd1, #fbc2eb); }
+        .slide-3 { background: linear-gradient(45deg, #ffecd2, #fcb69f); }
+
+        .slide-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            font-size: 1.4em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Photo box - Full width below slideshow */
+        .photo-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .photo-box {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-placeholder {
+            font-size: 1.3em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #ff6b9d, #c06c84);
+            color: white;
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.4);
+        }
+
+        .no-btn {
+            background: linear-gradient(135deg, #bdc3c7, #95a5a6);
+            color: white;
+            position: relative;
+            transition: all 0.1s ease;
+        }
+
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 60px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            text-align: center;
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .celebration h2 {
+            color: #ff69b4;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .celebration p {
+            font-size: 1.5em;
+            color: #555;
+        }
+
+        .audio-prompt {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            text-align: center;
+        }
+
+        .audio-prompt button {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #ff6b9d, #c06c84);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+
+        .audio-prompt button:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .message {
+                font-size: 1em;
+            }
+
+            .slideshow-container {
+                height: 150px;
+            }
+
+            .slide-text {
+                font-size: 1.1em;
+                padding: 15px;
+            }
+
+            .photo-container {
+                height: 280px;
+            }
+
+            button {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+
+            .celebration {
+                padding: 40px 20px;
+                width: 90%;
+            }
+
+            .celebration h2 {
+                font-size: 2em;
+            }
+
+            .celebration p {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <!-- Audio prompt for mobile/browser autoplay restrictions -->
+    <div class="audio-prompt" id="audioPrompt" style="display: none;">
+        <h3 style="color: #ff69b4; margin-bottom: 15px;">🎵 Ready for something special?</h3>
+        <p style="color: #555;">Tap to start the music!</p>
+        <button onclick="startAudio()">Start 💕</button>
+    </div>
+
+    <div class="card">
+        <h1>Will you go to Homecoming with me? 💕</h1>
+        <p class="message">
+          Homecoming wouldn’t be complete without you — so, will you be my date?
+        </p>
+
+        <!-- Slideshow at the top - full width -->
+        <div class="slideshow-container">
+            <div class="slide slide-2 active">
+                <div class="slide-text">I don't need a fairy tale — just you on the dance floor with me.</div>
+            </div>
+            <div class="slide slide-3">
+                <div class="slide-text">We might not know what the future holds, but I know it starts with saying 'yes.'</div>
+            </div>
+        </div>
+
+        <!-- Photo below slideshow - full width -->
+        <div class="photo-container">
+            <div class="photo-box">
+                <img src="Photo .jpeg" alt="Our Photo" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'photo-placeholder\'>Your Photo Here 📸</div>'">
+            </div>
+        </div>
+
+        <!-- Buttons at the bottom -->
+        <div class="buttons">
+            <button class="yes-btn" onclick="sayYes()">Yes 💖</button>
+            <button class="no-btn" id="noBtn">No 😢</button>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <h2>Yay! 🎉💕</h2>
+        <p>I can't wait for Homecoming!<br>This is going to be amazing! ✨</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Audio setup
+        const introAudio = new Audio('song.mp3');
+        const yesAudio = new Audio('song2.mp3');
+        yesAudio.loop = true;
+
+        let audioStarted = false;
+
+        // Try to autoplay on page load
+        window.addEventListener('load', () => {
+            introAudio.play().then(() => {
+                audioStarted = true;
+            }).catch(() => {
+                document.getElementById('audioPrompt').style.display = 'block';
+            });
+        });
+
+        // Function to start audio from user interaction
+        function startAudio() {
+            document.getElementById('audioPrompt').style.display = 'none';
+            introAudio.play();
+            audioStarted = true;
+        }
+
+        // Slideshow
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slideshow-container .slide');
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            currentSlide = (n + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, 4000);
+
+        // No button running away
+        const noBtn = document.getElementById('noBtn');
+
+        noBtn.addEventListener('mouseenter', () => {
+            const maxX = window.innerWidth - 200;
+            const maxY = window.innerHeight - 100;
+            const x = Math.max(0, Math.random() * maxX);
+            const y = Math.max(0, Math.random() * maxY);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        });
+
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const maxX = window.innerWidth - 200;
+            const maxY = window.innerHeight - 100;
+            const x = Math.max(0, Math.random() * maxX);
+            const y = Math.max(0, Math.random() * maxY);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        });
+
+        // Yes button action
+        function sayYes() {
+            document.querySelector('.card').style.display = 'none';
+            document.getElementById('celebration').style.display = 'block';
+            
+            introAudio.pause();
+            introAudio.currentTime = 0;
+            yesAudio.play();
+            
+            // Create confetti effect
+            for (let i = 0; i < 100; i++) {
+                createConfetti();
+            }
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.style.position = 'fixed';
+            confetti.style.width = '10px';
+            confetti.style.height = '10px';
+            confetti.style.backgroundColor = ['#ff69b4', '#ffd1dc', '#e0c3fc', '#a8d8ff'][Math.floor(Math.random() * 4)];
+            confetti.style.left = Math.random() * window.innerWidth + 'px';
+            confetti.style.top = '-20px';
+            confetti.style.zIndex = '1000';
+            confetti.style.borderRadius = '50%';
+            document.body.appendChild(confetti);
+
+            const fall = confetti.animate([
+                { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                { transform: `translateY(${window.innerHeight + 20}px) rotate(720deg)`, opacity: 0 }
+            ], {
+                duration: 3000 + Math.random() * 2000,
+                easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+            });
+
+            fall.onfinish = () => confetti.remove();
+        }
+
+        // Three.js petal animation
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setClearColor(0x000000, 0);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        camera.position.z = 50;
+
+        // Create petals
+        const petals = [];
+        const petalGeometry = new THREE.CircleGeometry(0.5, 6);
+        
+        for (let i = 0; i < 50; i++) {
+            const petalMaterial = new THREE.MeshBasicMaterial({ 
+                color: Math.random() > 0.5 ? 0xffb6c1 : 0xffc0cb,
+                transparent: true,
+                opacity: 0.7
+            });
+            const petal = new THREE.Mesh(petalGeometry, petalMaterial);
+            
+            petal.position.x = (Math.random() - 0.5) * 100;
+            petal.position.y = Math.random() * 100 - 50;
+            petal.position.z = (Math.random() - 0.5) * 50;
+            
+            petal.velocity = {
+                x: (Math.random() - 0.5) * 0.1,
+                y: -0.1 - Math.random() * 0.1,
+                rotation: (Math.random() - 0.5) * 0.05
+            };
+            
+            scene.add(petal);
+            petals.push(petal);
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            petals.forEach(petal => {
+                petal.position.x += petal.velocity.x;
+                petal.position.y += petal.velocity.y;
+                petal.rotation.z += petal.velocity.rotation;
+
+                if (petal.position.y < -50) {
+                    petal.position.y = 50;
+                    petal.position.x = (Math.random() - 0.5) * 100;
+                }
+
+                if (Math.abs(petal.position.x) > 50) {
+                    petal.velocity.x *= -1;
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Responsive canvas
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
